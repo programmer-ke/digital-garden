@@ -1,0 +1,186 @@
+#+TITLE: Jump Game
+#+DATE: <2026-11-20 Fri 15:54>
+#+FILETAGS: :leetcode:dsa:dynamic_programming:greedy:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Jump Game
+
+** Description
+
+https://neetcode.io/problems/jump-game/question
+
+** Top down Dynamic Programming with memoization
+
+*** Approach
+
+- Use recursion to check whether it is possible to
+  get to the last index
+- base cases
+  - we get to the last index - return true
+  - we land on a zero - return false
+  - we have already checked this index - return previous value
+- for each reachable position determine whether we can reach
+  the last index and update the memo for current index based on that    
+
+*** Solution
+
+#+begin_src python
+from typing import List
+
+class Solution:
+    def canJump(self, nums: List[int]) -> bool:
+        self.memo = {}
+        self.nums = nums
+        return self.canReachFrom(0)
+
+    def canReachFrom(self, i):
+
+        target = len(self.nums) - 1
+        
+        if i in self.memo:
+            return self.memo[i]
+        if i == target:
+            return True
+        if self.nums[i] == 0:
+            return False
+
+
+        end = min(target, i + self.nums[i])
+        for j in range(i+1, end + 1):
+            if self.canReachFrom(j):
+                self.memo[i] = True
+                return True
+        self.memo[i] = False
+        return False
+
+nums = [1,2,0,1,0]
+
+# Output: true
+assert Solution().canJump(nums)
+
+nums = [1,2,1,0,1]
+
+# Output: false
+assert not Solution().canJump(nums)
+#+end_src
+
+#+RESULTS:
+
+*** Analysis
+
+**** Time complexity
+
+O(n^{2}) - for each array position, we can possible check the
+  remainder of the array for a solution
+
+**** Space complexity
+
+O(n) - the space used for memoization, the recursion stack (worst
+case)
+
+** Greedy solution
+
+*** Approach
+
+- traversing the array in reverse
+  - by default the goal is the last position
+  - if the current array value can get us to the goal,
+    then update the goal to the current position
+- If we finish traversal with the latest goal being the first position
+  - it mean we can get to the last position fromt the first one
+
+*** Solution
+
+#+begin_src python
+class Solution:
+    def canJump(self, nums: List[int]) -> bool:
+        goal = len(nums) - 1
+        for i in range(len(nums) - 2, -1, -1):
+            if i + nums[i] >= goal:
+                goal = i
+        return goal == 0
+
+nums = [1,2,0,1,0]
+
+# Output: true
+assert Solution().canJump(nums)
+
+nums = [1,2,1,0,1]
+
+nums = [1,2,1,0,1]
+
+# Output: false
+assert not Solution().canJump(nums)
+
+#+end_src
+
+#+RESULTS:
+
+*** Analysis
+
+**** Time Complexity
+
+O(n) - traversing the array once and doing constant work each time
+
+**** Space complexity
+
+O(1) - constant space used to track current position and goal
+
+
+_Me_:
+
+Is this correct?
+
+_AI_:
+
+Yes, the logic is correct in both solutions — I traced both examples
+and they check out. A few minor issues though:
+
+*Text:* typo in the greedy approach — "fromt the first one" → "from
+the first one". Also "we can possible check" → "we can possibly check"
+in the DP time complexity.
+
+*Analyses:* both correct — O(n²) time / O(n) space for DP, O(n) time /
+ O(1) space for greedy.
+
+** Further Discussion
+
+_Me_:
+
+What are real world application of this?
+
+_AI_:
+
+A few places where this pattern shows up:
+
+*Resource/range planning*
+- /Fuel or battery stops/: each index is a charging station, =nums[i]= is
+  how far you can travel from it. Can you complete the route? (Same as
+  the classic gas-station / minimum-refueling-stops problems.)
+- /Range of coverage/: Wi-Fi routers, cell towers, or sprinklers each
+  cover a certain radius — can you chain coverage from point A to
+  point B?
+
+*Networking and systems*
+- /Packet hops / time-to-live/: a message at each node can be forwarded
+  up to =nums[i]= hops — can it reach the destination node?
+- /Memory/paging/: blocks of variable free space; can you traverse a
+  buffer in one pass?
+
+*Game and robotics pathing*
+- /Platformers/: characters that can jump up to a certain distance —
+  which levels are completable?
+- /Robot traversal over terrain/: stepping stones that support a
+  maximum leap length.
+
+*Scheduling / project planning*
+- Tasks at each step have a certain amount of "slack" or buffer; can
+  you sequence all of them without missing a deadline?
+
+*Generalization*
+It's really the core decision behind /interval reachability/: given
+variable-length forward ranges, is the target reachable? Anytime you
+have "from here I can advance at most X," this problem applies. The
+greedy reverse-scan solution is also a nice building block for
+Jump Game II (minimum number of jumps), which turns it into a shortest-path
+question.

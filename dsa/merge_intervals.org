@@ -1,0 +1,124 @@
+#+TITLE: Merge Intervals
+#+DATE: <2026-11-22 Sun 08:45>
+#+FILETAGS: :leetcode:dsa:intervals:sweep_line_algorithm:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Merge Intervals
+
+** Description
+
+https://neetcode.io/problems/merge-intervals/question
+
+** Approach
+
+*** Sorting intervals and linear pass
+
+- First sort the intervals list, then
+  from left to right, iterate it and merge intersecting intervals
+- This is the more straightforward solution
+
+*** Sweep line algorithm
+
+- Let each interval be an active event.
+- If we iterate the interval  bounds in order and start
+  a new event if none exists, any time an new interval is encountered,
+  event count is incremented, any time we exit an interval event time
+  is decremented. When we get to zero, we've completed a non-overlapping
+  interval
+  
+** Solution
+
+#+begin_src python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def merge(self, intervals: List[List[int]]) -> List[List[int]]:
+        tracker = defaultdict(int)
+        for start, end in intervals:
+            tracker[start] += 1
+            tracker[end] -= 1
+
+        results, interval, active = [], [], 0
+        for i in sorted(tracker):
+            if not interval:
+                interval.append(i)
+            active += tracker[i]
+            if active == 0:
+                interval.append(i)
+                results.append(interval)
+                interval = []
+        return results
+
+intervals = [[1,3],[1,5],[6,7]]
+
+# Output: [[1,5],[6,7]]
+assert Solution().merge(intervals) == [[1,5],[6,7]]
+
+intervals = [[1,2],[2,3]]
+
+# Output: [[1,3]]
+assert Solution().merge(intervals) == [[1,3]]        
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+*** Time Complexity
+
+O(nlogn) - the time it takes to sort the interval indices
+
+*** Space complexity
+
+O(n) - The space used for results and tracking interval bounds
+
+_Me_:
+
+Is this correct?
+
+_AI_:
+
+*Yes, the solution is correct* (and nicely non-obvious).
+
+Minor notes (not bugs):
+
+- =defaultdict= stores net-zero keys (e.g. =2= in example 2) —
+  harmless since they leave =active= unchanged.
+- Empty input is unhandled, but constraints guarantee =n >= 1=.
+- Complexity claims are right: sort of ≤ 2n keys is O(n log n) time;
+  tracker + output is O(n) space.
+
+So both the logic and the analysis are sound.
+
+** Further Discussion
+
+_Me_:
+
+What are real world applications of this?
+
+_AI_:
+
+*Calendar / scheduling*: merge overlapping busy blocks to compute free
+slots for meeting booking.
+
+*Network / systems*: coalesce overlapping address ranges (IP, memory
+allocation), merge reserved address space, or compute total "busy"
+time on a resource (CPU, disk I/O queues).
+
+*Resource booking generally*: hotel rooms, venue bookings,
+subscription periods — anything where you need the union of occupancy
+spans to spot gaps.
+
+*Biology / genomics*: merging overlapping gene or read alignments into
+contiguous covered regions on a chromosome.
+
+*Data cleaning / ETL*: deduplicating or coalescing overlapping
+validity intervals in temporal databases (e.g. versioned records with
+start/end dates).
+
+*Sweep-line variant* (as in your solution) generalizes to problems
+ like "find maximum concurrent meetings" (max of =active=), "least
+ number of platforms for trains", or "free time across k people's
+ schedules" — where the /count/ of active intervals matters, not just
+ their union.
