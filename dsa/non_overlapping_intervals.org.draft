@@ -1,0 +1,165 @@
+#+TITLE: Non-overlapping Intervals
+#+DATE: <2026-11-23 Mon 08:53>
+#+FILETAGS: :leetcode:dsa:intervals:greedy:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Non-overlapping Intervals
+
+** Description
+
+https://neetcode.io/problems/non-overlapping-intervals/question
+
+** Approach
+
+- Sort the list of intervals then use a greedy approach to select the
+  interval to remove upon overlap
+  - At each step, we want to make a local decision that will lead to
+    an ideal global outcome
+  - On detecting an overlap, removing the one with the furthest end
+    minimizes the chances of additional overlaps
+
+** Solution
+
+#+begin_src python
+from typing import List
+
+class Solution:
+    def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
+        intervals.sort()
+        count = 0
+        prev_end = intervals[0][1]
+        for i in range(1, len(intervals)):
+            start, end = intervals[i]
+            if start >= prev_end:
+                # no overlap, update prev_end
+                prev_end = end
+            else:
+                count += 1
+                prev_end = min(prev_end, end)
+        return count
+
+
+intervals = [[1,2],[2,4],[1,4]]
+
+# Output: 1
+assert Solution().eraseOverlapIntervals(intervals) == 1
+
+intervals = [[1,2],[2,4]]
+
+# Output: 0
+assert Solution().eraseOverlapIntervals(intervals) == 0
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+*** Time Complexity
+
+O(nlogn) - sorting the intervals dominates the runtime
+
+*** Space complexity
+
+O(1) or O(n) - depending on the sort algorithm
+
+_Me_:
+
+Is this correct?
+
+_AI_:
+
+#+begin_reasoning
+The user asks if the solution is correct. Let me verify the algorithm.
+
+The greedy approach: sort intervals by start (then end). Keep track of prev_end. If current interval's start >= prev_end, no overlap, update prev_end = end. Otherwise, count removal, and set prev_end = min(prev_end, end).
+
+This is the standard solution. Removing the interval with the furthest end is optimal. Since sorted by start, when overlap occurs, we keep the one with smaller end.
+
+Wait — but there's a subtlety: when we sort by start ascending, ties broken by end ascending. In the overlap case, prev_end might be greater than end. Setting prev_end = min(prev_end, end) is correct — it keeps the interval with smaller end.
+
+Is sorting by start correct here? The classic solutions sort by end ascending and greedily count non-overlapping intervals, then n - count = removals. But sorting by start and taking min prev_end also works. Let me verify with a tricky case.
+
+Intervals: [[1, 10], [2, 3], [3, 4]]. Sorted by start: [[1,10],[2,3],[3,4]]. prev_end = 10. i=1: start=2 < 10 → count=1, prev_end = min(10,3)=3. i=2: start=3 >= 3 → prev_end = 4. count=1. Correct answer: remove [1,10] → 1. ✓
+
+Another: [[1,2],[2,3],[3,4],[1,3]] sorted: [[1,2],[1,3],[2,3],[3,4]]. prev_end=2. [1,3]: 1<2, count=1, prev_end=min(2,3)=2. [2,3]: 2>=2, prev_end=3. [3,4]: 3>=3. count=1. Correct.
+
+Edge case: equal starts like [[1,2],[1,3],[1,4]]: prev_end=2; [1,3]: count=1, prev_end=2; [1,4]: 1<2, count=2, prev_end=2. Answer 2. ✓ (keep one).
+
+The min-prev_end trick: when overlap occurs, between prev interval and current, we drop the one with larger end. Since sorted by start, current start >= prev start, so both choices feasible; keeping smaller end is optimal greedy.
+
+Also need to check init: if intervals is empty? Constraint says length >= 1, so fine.
+
+Also space: Python's sort is Timsort, O(n) space. The analysis says "O(1) or O(n) - depending on the sort algorithm" — fine.
+
+The tests pass. So answer: yes, correct. Maybe note edge case of negative starts fine. Also note that intervals modified in place (sorting mutates input) — minor.
+
+Also could mention alternative: sort by end and count kept intervals = n - count. Both valid.
+
+Give a concise answer: yes, correct; explain invariant briefly; maybe minor notes (in-place mutation, tie-breaking).
+#+end_reasoning
+
+Yes — the solution is correct. A few notes to confirm:
+
+*Minor nitpicks (not bugs)*
+
+1. =intervals.sort()= mutates the caller's input. Harmless for
+   LeetCode, but worth a comment if reused elsewhere.
+2. The alternative formulation — sort by =end=, count /kept/ intervals
+   greedily, return =n - kept= — is arguably the more canonical
+   version of this problem, and it avoids the =min(prev_end, end)=
+   trick entirely. Both are O(n log n) and equally correct.
+3. Space analysis: Python's Timsort is O(n) in the worst case, so on
+   this platform you can just say O(n) auxiliary (or O(1) if ignoring
+   sort's internal overhead/input storage).
+
+So: correct algorithm, correct complexity claims, tests pass. No
+changes needed.
+
+** Further Discussion
+
+_Me_:
+
+What are real world applications of this?
+
+_AI_:
+
+The core primitive is *interval scheduling*: select a maximum-size
+subset of mutually compatible time/space ranges. Real-world uses:
+
+1. *Meeting / room scheduling* — maximize meetings per room, or
+   minimize meetings dropped to resolve conflicts. Extend to weighted
+   versions (prefer high-priority meetings).
+
+2. *CPU / job scheduling* — earliest-finish-time greedy is exactly
+   this algorithm; it maximizes throughput of jobs on a single
+   machine.
+
+3. *Calendar conflict resolution* — when syncing multiple calendars,
+   drop the minimum number of conflicting events.
+
+4. *Radio / spectrum & channel allocation* — assign non-overlapping
+   transmission windows on a shared frequency.
+
+5. *Airline gates / runway slots / hotel rooms* — the same problem
+   with resource capacity as a parameter (k=1 reduces to this).
+
+6. *Genomics / bioinformatics* — find a maximum set of non-overlapping
+   gene annotations, read alignments, or protein structures on a
+   chromosome. (BEDTools-style "reduce"/"merge" operations are
+   siblings of this problem.)
+
+7. *Network & filesystem maintenance* — non-overlapping maintenance
+   windows, or coalescing overlapping block ranges during
+   defragmentation/backup planning.
+
+8. *Graphics & UI* — cull overlapping display regions, or schedule
+   non-overlapping animations/transitions on one element.
+
+9. *Version control / merge windows* — selecting disjoint change
+   windows to apply atomically.
+
+The /minimum removals/ framing is common whenever the conflicts are
+already booked and you must shed the fewest: overbooked events,
+double- booked instructors/rooms, or overcommitted sales reps. The
+"keep the earliest-finishing" greedy is optimal precisely because
+delaying a choice never helps — the classic exchange argument.

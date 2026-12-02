@@ -1,0 +1,139 @@
+#+TITLE: Missing Number
+#+DATE: <2026-12-02 Wed 07:25>
+#+FILETAGS: :leetcode:dsa:bit_manipulation:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Missing Number
+
+** Description
+
+Given an array nums containing n integers in the range [0, n] without
+any duplicates, return the single number in the range that is missing
+from nums.
+
+Follow-up: Could you implement a solution using only O(1) extra space
+complexity and O(n) runtime complexity?
+
+Example 1:
+
+Input: nums = [1,2,3]
+
+Output: 0
+
+Explanation: Since there are 3 numbers, the range is [0,3]. The
+missing number is 0 since it does not appear in nums.
+
+Example 2:
+
+Input: nums = [0,2]
+
+Output: 1
+
+Constraints:
+
+1 <= nums.length <= 1000
+
+** Approach
+
+Possible approaches:
+
+- Get the difference between the sum of the range and the input array
+- Use a hash set and membership checking find the missing number
+- Use XOR to cancel out matching numbers between range and array to
+  find the missing one. We'll go with this one
+
+Key insight:
+
+- A number xor itself is zero
+- zero xor a number is the number
+- If all the similar numbers cancel each other out, the missing number
+  remains
+
+e.g. 5 ^ 3 ^ 5 = 3  
+
+** Solution
+
+#+begin_src python
+from typing import List
+
+
+class Solution:
+    def missingNumber(self, nums: List[int]) -> int:
+        res = len(nums)
+        for i in range(len(nums)):
+            res = i ^ nums[i] ^ res
+        return res
+
+
+nums = [1,2,3]
+
+# Output: 0
+assert Solution().missingNumber(nums) == 0
+
+nums = [0,2]
+
+# Output: 1
+assert Solution().missingNumber(nums) == 1
+        
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+*** Time complexity
+
+O(n)
+
+*** Space complexity
+
+O(1)
+
+** Further Discussion
+
+_Me_:
+
+What are real world applications of this?
+
+_AI_:
+
+The XOR "cancel out the pairs" trick shows up quite a bit outside interviews:
+
+* RAID 5 / disk fault tolerance
+XOR parity is the most direct analogue. If you have three disks with values
+=A=, =B=, =C= and a parity disk =P = A ^ B ^ C=, then losing /any one/ disk
+is exactly the "missing number" problem: XOR everything you still have and
+the missing value drops out.
+
+#+begin_example
+P = A ^ B ^ C
+A = P ^ B ^ C   # reconstruct disk A
+#+end_example
+
+* Sequential gap detection
+Business data is often expected to be contiguous but isn't: missing invoice
+numbers, missing ticket IDs, missing sensor sample slots. Scanning for the
+gap is the same problem, though in practice you'd usually want /all/ gaps,
+so a set-based sweep or range query beats XOR.
+
+* Data integrity & erasure coding
+XOR-based checksums/parity in networking and storage let you recover a
+missing packet or shard (erasure codes generalize this with GF(2^k)
+arithmetic). Streaming systems also use it to verify that a batch arrived
+complete without buffering everything.
+
+* Cryptography & security
+XOR is the engine behind one-time pads and stream ciphers (ciphertext ^ key
+= plaintext). The same "identity and self-inverse" properties you exploit
+here are what make those schemes work. Differential analysis of XOR'd data
+is also used in malware/anomaly detection.
+
+* Memory & hardware diagnostics
+ECC memory uses parity-derived codes to detect (and sometimes correct) a
+missing/flipped bit — again, recovering a missing value from redundancy.
+
+The general lesson: whenever you have /redundancy/ plus /one missing piece/,
+XOR gives you a cheap, allocation-free reconstruction. The classic caveat is
+that unlike summation, XOR only helps with a /single/ missing item (or an
+odd number of duplicates) — for multiple gaps you need sets, bitmaps, or
+summation over ranges.

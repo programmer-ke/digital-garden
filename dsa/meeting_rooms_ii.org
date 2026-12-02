@@ -1,0 +1,117 @@
+#+TITLE: Meeting Rooms II
+#+DATE: <2026-11-24 Tue 06:26>
+#+FILETAGS: :leetcode:dsa:intervals:greedy:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Meeting Rooms II
+
+** Description
+
+https://neetcode.io/problems/meeting-schedule-ii/question
+
+** Approach
+
+- We'll treat the interval start, end as events
+- Any time we start a meeting, increment no of meetings and vice versa
+  for ending a meeting
+  - Sort intervals index, then by actions (ending < starting)
+- The max concurrent meetings is the no. rooms required  
+
+** Solution
+
+#+begin_src python
+from typing import List
+
+class Interval(object):
+    def __init__(self, start, end):
+        self.start = start
+        self.end = end
+        
+class Solution:
+    def minMeetingRooms(self, intervals: List[Interval]) -> int:
+        events = []
+        for i in intervals:
+            events.append((i.start, 1))
+            events.append((i.end, -1))
+
+        events.sort(key=lambda e: (e[0], e[1]))
+
+        curr, max_count = 0, 0
+        for e in events:
+            curr += e[1]
+            max_count = max(max_count, curr)
+        return  max_count
+
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+*** Time complexity
+
+O(n log n) - The time it takes to sort the indices
+
+*** Space complexity
+
+O(n) - space used for storing the indices
+
+_Me_:
+
+Is this correct?
+
+_AI_:
+
+Yes, it's correct.
+
+*Why it works:* Each meeting contributes a =+1= at its start and =-1=
+at its end. Sorting by =(time, delta)= means at equal times the =-1=
+(ending) events are processed before =+1= (starting) events, since =-1
+< +1=. This correctly treats =(0,8),(8,10)= as non-overlapping.
+
+*Minor notes on Analysis:* complexity is right, but the wording is
+ slightly off — you're sorting the =events= list (2n entries), not
+ "indices":
+- Time: O(n log n) for sorting 2n events
+- Space: O(n) for the =events= list
+
+** Further Discussion
+
+_Me_:
+
+What are some real world applications?
+
+_AI_:
+
+Real-world uses fall into the same pattern: /minimum number of
+concurrent resources to serve overlapping intervals/.
+
+* Resource allocation
+- /Meeting rooms / conference rooms/ — the classic case; schedule N
+  meetings with minimum rooms
+- /Server / VM provisioning/ — each job occupies a machine for
+  [start, end); minimum machines needed for peak load
+- /Cloud auto-scaling/ — model usage as intervals, find peak
+  concurrency = minimum instances to provision
+- /Teller / staff scheduling/ — customer requests need a teller for
+  some duration; minimum staff to serve all
+
+* Systems & networking
+- /Bandwidth / connection limits/ — minimum concurrent connection
+  slots needed
+- /Printer / device scheduling/ — print jobs over intervals
+- /Taxi / ride dispatch/ — a car is busy from pickup to dropoff;
+  minimum fleet size
+
+* Healthcare & services
+- /Operating rooms, ICU beds, ambulances/ — patients occupy rooms for
+  durations; minimum capacity planning
+- /Classroom / exam hall assignment/ — classes or exams need a room
+  over a time range
+
+* Variants in practice
+- If you must also /assign/ meetings to rooms (not just count), you
+  greedily pick the room freed earliest → min-heap solution, same
+  complexity.
+- Weighted version (meetings need >1 room) → sweep line with variable
+  deltas.

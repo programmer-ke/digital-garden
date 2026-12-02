@@ -1,0 +1,408 @@
+#+FILETAGS: :sql:
+
+#+STARTUP: content
+
+* 3NF                                                         :normalization:
+
+- 1NF :: multi-valued cells are flattened
+- 2NF :: partial dependencies on the key are separated out
+- 3NF :: Transitive dependencies (non-key values depending on other
+  non-key values) are separated out
+
+** Example
+
+# Example: Normalizing a University Registration System
+
+## Starting Point — Unnormalized Form (UNF)
+
+A university keeps one big spreadsheet:
+
+| StudentID | StudentName | Courses | Hobbies | Languages |
+|-----------|-------------|---------|---------|-----------|
+| S1 | Alice | C1-DBMS(I1-Dr.Smith,D1-CS), C2-OS(I2-Dr.Jones,D1-CS) | Reading, Chess | English, French |
+| S2 | Bob | C1-DBMS(I1-Dr.Smith,D1-CS) | Basketball | English |
+
+→ Multi-valued cells (comma-separated lists) and nested data everywhere.
+
+---
+
+## 1NF — Atomic Values
+
+**Rule:** Every cell holds exactly one value. No repeating groups.
+
+Flatten everything (take cross product of multi-valued columns):
+
+| StudentID | StudentName | CourseID | CourseName | InstructorID | InstructorName | DeptID | DeptName | Hobby | Language |
+|-----------|-------------|----------|------------|--------------|----------------|--------|----------|-----------|----------|
+| S1 | Alice | C1 | DBMS | I1 | Dr.Smith | D1 | CS | Reading | English |
+| S1 | Alice | C1 | DBMS | I1 | Dr.Smith | D1 | CS | Reading | French |
+| S1 | Alice | C1 | DBMS | I1 | Dr.Smith | D1 | CS | Chess | English |
+| S1 | Alice | C1 | DBMS | I1 | Dr.Smith | D1 | CS | Chess | French |
+| S1 | Alice | C2 | OS | I2 | Dr.Jones | D1 | CS | Reading | English |
+| S1 | Alice | C2 | OS | I2 | Dr.Jones | D1 | CS | Reading | French |
+| S1 | Alice | C2 | OS | I2 | Dr.Jones | D1 | CS | Chess | English |
+| S1 | Alice | C2 | OS | I2 | Dr.Jones | D1 | CS | Chess | French |
+| S2 | Bob | C1 | DBMS | I1 | Dr.Smith | D1 | CS | Basketball | English |
+
+**PK:** =(StudentID, CourseID, Hobby, Language)=
+
+**Still wrong:**
+- =StudentName= depends only on =StudentID= (not the whole PK) → *partial dependency*
+- =CourseName=, =InstructorID=… depend only on =CourseID= → *partial dependency*
+- =Hobby=, =Language= are independent multi-valued facts → *multi-valued dependency*
+
+---
+
+## 2NF — Remove Partial Dependencies
+
+**Rule:** Every non-key column must depend on the *entire* primary key.
+
+*Partial dependencies found:*
+- =StudentID → StudentName=
+- =CourseID → CourseName, InstructorID, InstructorName, DeptID, DeptName=
+
+**Split:**
+
+**STUDENT**
+| StudentID | StudentName |
+|-----------|-------------|
+| S1 | Alice |
+| S2 | Bob |
+
+**COURSE** ← *still has transitive dependencies*
+| CourseID | CourseName | InstructorID | InstructorName | DeptID | DeptName |
+|----------|------------|--------------|----------------|--------|----------|
+| C1 | DBMS | I1 | Dr.Smith | D1 | CS |
+| C2 | OS | I2 | Dr.Jones | D1 | CS |
+
+**ENROLLMENT** ← *only key columns left; 4NF issues remain*
+| StudentID | CourseID | Hobby | Language |
+|-----------|----------|-----------|----------|
+| S1 | C1 | Reading | English |
+| … (9 rows) | | | |
+
+---
+
+## 3NF — Remove Transitive Dependencies
+
+**Rule:** Non-key columns must not depend on *other* non-key columns.
+
+*Transitive dependency in COURSE:*
+#+end_src
+CourseID → InstructorID → InstructorName, DeptID → DeptName
+#+begin_src 
+
+**Split COURSE:**
+
+**COURSE**
+| CourseID | CourseName | InstructorID |
+|----------|------------|--------------|
+| C1 | DBMS | I1 |
+| C2 | OS | I2 |
+
+**INSTRUCTOR**
+| InstructorID | InstructorName | DeptID |
+|--------------|----------------|--------|
+| I1 | Dr.Smith | D1 |
+| I2 | Dr.Jones | D1 |
+
+**DEPARTMENT**
+| DeptID | DeptName |
+|--------|----------|
+| D1 | CS |
+
+> All other tables (STUDENT, ENROLLMENT) carry over unchanged.
+
+---
+
+## 4NF — Remove Multi-valued Dependencies
+
+**Rule:** No *independent* multi-valued facts about the same entity in one table.
+
+*In ENROLLMENT(StudentID, CourseID, Hobby, Language):*
+#+end_src
+StudentID →→ Hobby      (independent)
+StudentID →→ Language   (independent)
+#+begin_src 
+Knowing Alice's hobbies tells you nothing about her languages — yet both get cross-producted together.
+
+**Split ENROLLMENT:**
+
+**STUDENT_COURSE** *(which courses each student takes)*
+| StudentID | CourseID |
+|-----------|----------|
+| S1 | C1 |
+| S1 | C2 |
+| S2 | C1 |
+
+**STUDENT_HOBBY**
+| StudentID | Hobby |
+|-----------|-----------|
+| S1 | Reading |
+| S1 | Chess |
+| S2 | Basketball |
+
+**STUDENT_LANGUAGE**
+| StudentID | Language |
+|-----------|----------|
+| S1 | English |
+| S1 | French |
+| S2 | English |
+
+> Natural join on =StudentID= reconstructs the original 9 rows — lossless.
+
+---
+
+## 5NF — Remove Join Dependencies
+
+**Rule:** Decompose tables whose data can be losslessly reconstructed from *3 or more* smaller projections.
+
+**Example table in our system — TEACHING:**
+*(Student, Subject, Teacher) = "Student studies Subject with Teacher"*
+
+| Student | Subject | Teacher |
+|---------|---------|---------|
+| Alice | Math | Smith |
+| Alice | Physics | Jones |
+| Bob | Math | Smith |
+| Bob | Physics | Jones |
+
+*Join dependency detected:*
+#+end_src
+TEACHING = STUDENT_SUBJECT ⋈ SUBJECT_TEACHER ⋈ STUDENT_TEACHER
+#+begin_src 
+
+**Decompose:**
+
+**STUDENT_SUBJECT**
+| Student | Subject |
+|---------|---------|
+| Alice | Math |
+| Alice | Physics |
+| Bob | Math |
+| Bob | Physics |
+
+**SUBJECT_TEACHER**
+| Subject | Teacher |
+|---------|---------|
+| Math | Smith |
+| Physics | Jones |
+
+**STUDENT_TEACHER**
+| Student | Teacher |
+|---------|---------|
+| Alice | Smith |
+| Alice | Jones |
+| Bob | Smith |
+| Bob | Jones |
+
+> Joining these three tables on shared columns reproduces exactly the original 4 rows — *lossless*. The 3-column table was redundant.
+
+---
+
+## Final Schema (5NF)
+
+#+end_src
+STUDENT          (StudentID, StudentName)
+COURSE           (CourseID, CourseName, InstructorID)
+INSTRUCTOR       (InstructorID, InstructorName, DeptID)
+DEPARTMENT       (DeptID, DeptName)
+STUDENT_COURSE   (StudentID, CourseID)
+STUDENT_HOBBY    (StudentID, Hobby)
+STUDENT_LANGUAGE (StudentID, Language)
+STUDENT_SUBJECT  (Student, Subject)
+SUBJECT_TEACHER  (Subject, Teacher)
+STUDENT_TEACHER  (Student, Teacher)
+#+begin_src 
+
+| Form | What was eliminated | Tables gained |
+|------|---------------------|---------------|
+| *1NF* | Multi-valued cells | 1 (flattened) |
+| *2NF* | Partial dependencies | +2 (STUDENT, COURSE) |
+| *3NF* | Transitive dependencies | +2 (INSTRUCTOR, DEPARTMENT) |
+| *4NF* | Multi-valued dependencies | +2 (STUDENT_HOBBY, STUDENT_LANGUAGE) |
+| *5NF* | Join dependencies | +2 (SUBJECT_TEACHER, STUDENT_TEACHER) |
+
+> *In practice:* most systems stop at *3NF* or *BCNF*. Higher forms
+are applied when the data truly warrants it.
+
+* Indexes                                                             :index:
+
+** Types of Indexes
+
+*** By structure
+
+**** Clustered Indexes
+- Determines physical ordering of data
+- Only one per table
+- Good for range queries, order by, primary keys
+- Fastest lookups: direct access to data  
+- Value determines the page to access with data
+- Is the default index for primary keys (can be overridden)  
+- Slower inserts/updates (order must be maintained)
+  
+**** Non-clustered Indexes
+- Is a separate structure, ordered by value and points to original row
+- Good for point lookups, where, joins
+- Faster lookups than table scan: extra hop to actual data location
+- Multiple allowed per table
+- Faster inserts/updates  
+
+*** By number of columns
+
+**** Single column Indexes
+
+- Index over a single column (1 key)
+- Speeds up lookups by a single column
+- Smallest storage
+- Best for simple filters
+- Lowest write overhead  
+
+**** Multiple column (composite) Indexes
+
+- Index over multiple columns (2+ keys)
+- Speeds up a lookups by multiple columns
+- Larger storage
+- Best for multiple filters/joins
+- Higher write overhead
+
+Leftmost prefix rule: skipping a column from left -> right results in
+inefficient queries.
+  
+**** Covering Indexes
+
+- Index over all columns accessed by a query (2+ keys and include(d) column(s))
+- Speeds up query lookups (avoids visiting original table)
+- Largest storage
+- Best for read-heavy selects
+- Highest write overhead
+
+*** By Uniqueness
+
+**** Unique Indexes
+- enforce a unique constraint on the column (data integrity)
+- more efficient: optimizer guarantees one result
+- Has a higher write overhead (checking for uniqueness)
+- A shortcut to create this is specifying the UNIQUE keyword on a
+  column in the DDL
+
+**** Unique Composite Indexes
+- enforces a unique constraint on the combination of columns (data
+  integrity)
+- more efficient: optimizer guarantees one result for the combination
+- Has a higher write overhead (checking for uniqueness)
+
+**** Non-unique Indexes
+- Allows duplicates (no data integrity, just faster lookups)
+- Less efficient, a scan for all matching values is executed
+- Lower write overhead
+
+* Transaction Isolation levels    :isolation_levels:transactions:concurrency:
+
+** The 3 problems
+
+*** Dirty Read                                                   :dirty_read:
+
+- A transaction can read an uncommitted write by another transaction
+
+*** Non-repeatable Read                                 :non_repeatable_read:
+
+- A transaction can read different committed values on the same row
+  i.e. the value updated and committed by another transaction
+
+*** Phantom Read                                               :phantom_read:
+
+- The same query can return a different number of rows at different
+  times during the course of a transaction
+
+** Isolation Levels
+
+These trade off isolation strictness for concurrency starting with the
+least strict.  The more strict, the less the concurrency.
+
+*** Read Uncommitted
+
+- A transaction can read an uncommitted value by another transaction
+- Allows dirty reads, non-repeatable reads and phantom reads
+- Almost no locks used
+- Use case: logs, reporting, approximate analytics
+
+*** Read Committed
+
+- A transaction can only read committed values
+- Disallows dirty reads. Allows non-repeatable reads and phantom reads
+- Shared row-level read locks held while reading
+- Use case: most OLTP applications (default in major databases)
+
+*** Repeatable Read
+
+- A transaction can only reads the same value multiple times for a given
+  row it hasn't modified throughout its lifetime
+- Disallows dirty reads and non-repeatable reads. Allows phantom reads
+- Shared row-level read locks held throughout the duration of the transaction
+- Use case: Read then update patterns
+
+*** Serializable
+
+- The transactions behaves as if it were the only one executing at the
+  time. A query returns the exact set of rows during multiple
+  invocations throughout its lifetime.
+- Disallows all of dirty reads, non-repeatable reads and phantom reads
+- Shared range locks or table locks held until end of transaction.
+- Use case: Financial transactions and applications requiring strict
+  consistency
+
+Summary:
+
+┌─────────────────────┬───────────────┬───────────────┬────────────────┐
+│ Isolation Level      │ Dirty Read    │ Non-Repeatable│ Phantom Read   │
+│                      │               │ Read          │                │
+├─────────────────────┼───────────────┼───────────────┼────────────────┤
+│ READ UNCOMMITTED     │ ✅ Possible   │ ✅ Possible   │ ✅ Possible    │
+│ READ COMMITTED       │ ❌ Prevented  │ ✅ Possible   │ ✅ Possible    │
+│ REPEATABLE READ      │ ❌ Prevented  │ ❌ Prevented  │ ✅ Possible    │
+│ SERIALIZABLE         │ ❌ Prevented  │ ❌ Prevented  │ ❌ Prevented   │
+└─────────────────────┴───────────────┴───────────────┴────────────────┘
+
+* Window functions
+
+Window function calculation across a set of rows related to current
+row withut collapsing them (like group by).
+
+General structure
+
+#+begin_src sql
+FUNCTION() OVER (
+    PARTITION BY column1, column2   -- divide rows into groups
+    ORDER BY column3                 -- order within each group
+    ROWS/RANGE BETWEEN ... AND ...   -- frame: which rows in the group
+)
+#+end_src
+
+** Ranking Functions
+
+Example query
+
+#+begin_src sql
+SELECT 
+    column_name,
+    ROW_NUMBER() OVER (ORDER BY column_name) AS row_num,
+    RANK()       OVER (ORDER BY column_name) AS rank,
+    DENSE_RANK() OVER (ORDER BY column_name) AS dense_rank
+FROM table_name;
+#+end_src
+
+*** ROW_NUMBER                                                   :row_number:
+
+- assigns unique sequential integer ignoring ties
+- useful for pagination and deduplication  
+
+*** RANK                                                               :rank:
+
+- Assigns the same integer to ties and skips sequential integers in such cases
+- useful for compeitition-style rankings
+
+*** DENSE_RANK                                                   :dense_rank:
+
+- Assigns the same integer to ties but all are assigned sequentially with no ties
+- useful for finding the nth distinct value

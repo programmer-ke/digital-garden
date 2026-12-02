@@ -1,0 +1,70 @@
+#+TITLE: Sum of Two Integers
+#+DATE: <2026-12-02 Wed 12:31>
+#+FILETAGS: :leetcode:dsa:bit_manipulation:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Sum of Two Integers
+
+** Description
+
+Given two integers a and b, return the sum of the two integers without
+using the + and - operators.
+
+Example 1:
+
+Input: a = 1, b = 1
+
+Output: 2
+
+Example 2:
+
+Input: a = 4, b = 7
+
+Output: 11
+
+Constraints:
+
+-1000 <= a, b <= 1000
+
+** Approach
+
+- XOR for each bit position gives the result for adding that column
+- AND followed by right shift gives the carry information
+- XOR a and b, then XOR partial result with carry information until
+  carry segment becomes zero
+
+Python specific:
+- Use mask to limit to 32 bit integers
+- Check whether result is negative in two's complement
+
+** Solution
+
+#+begin_src python
+class Solution:
+    def getSum(self, a: int, b: int) -> int:
+        mask, max_int = 0xffffffff, 0x7fffffff
+        while b != 0:
+            carry = (a & b) << 1
+            a = (a ^ b)
+            b = carry
+            a, b = a & mask, b & mask
+
+        return a if a <= max_int else ~(a ^ mask)
+
+a = 1; b = 1
+
+# Output: 2
+assert Solution().getSum(a, b) == 2
+
+
+a = 4; b = 7
+
+# Output: 11
+assert Solution().getSum(a, b) == 11
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+** Further Discussion

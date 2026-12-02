@@ -1,0 +1,126 @@
+#+TITLE: Number of 1 Bits
+#+DATE: <2026-11-25 Wed 07:33>
+#+FILETAGS: :leetcode:dsa:bit_manipulation:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Number of 1 Bits
+
+** Description
+
+https://neetcode.io/problems/number-of-one-bits/question
+
+** Approach
+
+- mod with 2 to find out if the least signficant digit is 1
+- right shift to advance the least significant position
+
+** Solution
+
+#+begin_src python
+class Solution:
+    def hammingWeight(self, n: int) -> int:
+        num, count  = n, 0
+        while num:
+            count += num % 2
+            num >>= 1
+        return count
+
+n = 23
+
+# Output: 4
+assert Solution().hammingWeight(n) == 4
+
+n = 2147483645
+
+# Output: 30
+assert Solution().hammingWeight(n) == 30
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+*** Time Complexity
+
+O(1) - we'll shift a maximum of 32 times given the range of n
+
+*** Space Complexity
+
+O(1) - constant space used for tracking count
+
+_Me_:
+
+Is this correct?
+
+_AI_:
+
+Yes, the solution is correct.
+
+*Complexity analysis*
+
+Both claims hold: O(32) = O(1) time and O(1) space. The =O(1)= time is
+valid only because the input is bounded to 32 bits — worth noting if
+the follow-up were arbitrary-precision, in which case it'd be O(k) for
+k bits.
+
+*Minor notes (optional improvements, not bugs)*
+
+- =num & 1= is the idiomatic (and marginally cheaper) equivalent of
+  =num % 2=.
+- A common follow-up is =n & (n - 1)=, which clears the lowest set bit
+  each iteration and runs in O(number of set bits) instead of O(word
+  size):
+
+#+begin_src python
+while num:
+    num &= num - 1
+    count += 1
+#+end_src
+
+** Further Discussion
+
+_Me_:
+
+What are real world uses of this?
+
+_AI_:
+
+The "popcount" operation shows up surprisingly often:
+
+/Core bit tricks it enables/
+
+- =n & (n-1)= to clear lowest set bit — used in subset iteration,
+  interval partitioning, and checking powers of two (=n & (n-1) == 0=).
+- Parity checking (is the number of set bits odd/even) — XOR folds.
+
+/Concrete applications/
+
+- /Bitmaps / bitsets:/ counting active flags, e.g. enabled features,
+  scheduling availability, graph adjacency (counting edges/neighbors).
+- /Cryptography:/ Hamming distance/weight for differential analysis,
+  error analysis in key material, side-channel mitigation.
+- /Error correction & networking:/ Hamming distance and weight are the
+  foundation of CRC, ECC memory, Reed–Solomon, and comparing
+  fingerprints/hashes (e.g. locality-sensitive hashing).
+- /Compilers & runtimes:/ branchless count of set bits in flag masks,
+  register allocation (live-bitmask analysis), garbage collectors
+  scanning mark bits.
+- /Databases / search:/ counting matching bits in bitmap indexes,
+  similarity scoring on binary embeddings.
+- /Machine learning:/ fast Hamming-distance retrieval for binary
+  embeddings / nearest-neighbor hashing; model compression metrics.
+- /Graphics & compression:/ set bits in coverage masks, occupancy grids
+  (e.g. GPU ray tracing BVHs), packed pixel/channel flags.
+- /Filesystems & memory allocators:/ counting free/used blocks in
+  allocation bitmaps (ext4, malloc's arena bitmaps).
+
+/Hardware note/
+
+Most CPUs have a dedicated =POPCNT= instruction (x86 SSE4.2, ARM
+=CNT=), because it's common enough that software loops are a
+bottleneck. =numpy= exposes it as =np.bitwise_count=, Python 3.10+
+has =int.bit_count()=.
+
+So while the exercise looks academic, popcount is one of those
+primitives that quietly underpins performance-critical code in
+databases, crypto, graphics, and ML serving.
