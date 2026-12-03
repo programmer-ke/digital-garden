@@ -263,10 +263,10 @@ are applied when the data truly warrants it.
 - Index over multiple columns (2+ keys)
 - Speeds up a lookups by multiple columns
 - Larger storage
-- Best for multiple filters/joins
+- Best for filters/joins with multiple columns
 - Higher write overhead
 
-Leftmost prefix rule: skipping a column from left -> right results in
+Leftmost prefix rule: skipping a column from left -> right in the index results in
 inefficient queries.
   
 **** Covering Indexes
@@ -406,3 +406,15 @@ FROM table_name;
 
 - Assigns the same integer to ties but all are assigned sequentially with no ties
 - useful for finding the nth distinct value
+
+* Diagnosing DB perf issues
+
+Starting point
+
+| Symptom                  | Look at first                                  |
+|--------------------------|------------------------------------------------|
+| Queries suddenly slow    | Slow query log, plan changes, lock waits       |
+| DB "feels stuck"         | Blocking/deadlocks, connection saturation      |
+| High CPU                 | Top queries by CPU, plan regressions, QPS spike |
+| High disk usage          | Table/index bloat, temp memory spills (to disk), log growth, slow I/O |
+| Intermittent spikes      | p99 latency, cache misses, autovacuum/checkpoints |

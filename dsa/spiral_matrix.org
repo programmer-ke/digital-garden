@@ -1,0 +1,170 @@
+#+TITLE: Spiral Matrix
+#+DATE: <2026-12-03 Thu 15:49>
+#+FILETAGS: :leetcode:dsa:matrix:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Spiral Matrix
+
+** Description
+
+Given an m x n matrix of integers matrix, return a list of all
+elements within the matrix in spiral order.
+
+Example 1:
+
+Input: matrix = [[1,2],[3,4]]
+
+Output: [1,2,4,3]
+
+Example 2:
+
+Input: matrix = [[1,2,3],[4,5,6],[7,8,9]]
+
+Output: [1,2,3,6,9,8,7,4,5]
+
+Example 3:
+
+Input: matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]
+
+Output: [1,2,3,4,8,12,11,10,9,5,6,7]
+
+Constraints:
+
+1 <= matrix.length, matrix[i].length <= 10
+
+-100 <= matrix[i][j] <= 100
+
+** Approach
+
+- move along 4 directions until there are no more steps left (right,
+  down, left, up)
+
+- Each time, add the visited cell. At the end of a given direction,
+  decrement the no. steps in that direction
+
+- Repeat until there are no more steps left in a given direction
+
+** Solution
+
+#+begin_src python
+from typing import List
+
+class Solution:
+    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:
+        res = []
+        directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+        curdir = 0
+        row, col = 0, -1
+        steps = [len(matrix[0]), len(matrix) - 1]
+
+        while steps[curdir & 1]:
+            x, y = directions[curdir]
+            for _ in range(steps[curdir & 1]):
+                row += x
+                col += y
+                res.append(matrix[row][col])
+            steps[curdir & 1] -= 1
+            curdir = (curdir + 1) % 4
+        return res
+
+matrix = [[1,2],[3,4]]
+
+# Output: [1,2,4,3]
+assert Solution().spiralOrder(matrix) == [1,2,4,3]
+
+matrix = [[1,2,3],[4,5,6],[7,8,9]]
+
+# Output: [1,2,3,6,9,8,7,4,5]
+assert Solution().spiralOrder(matrix) == [1,2,3,6,9,8,7,4,5]
+
+matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]
+
+# Output: [1,2,3,4,8,12,11,10,9,5,6,7]
+assert Solution().spiralOrder(matrix) == [1,2,3,4,8,12,11,10,9,5,6,7]
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+Given an m * n matrix:
+
+*** Time Complexity
+
+O(m * n) - We traverse through matrix once
+
+*** Space Complexity
+
+O(m * n) - the results array
+
+_Me_:
+
+Is this correct?
+
+_AI_:
+
+Yes, the solution is correct. All three test cases pass, plus edge
+cases (1×1, single row, single column, 2×3) work too.
+
+A few notes:
+
+- *The =steps[curdir & 1]= trick is sound*: even directions
+  (right/left) draw from =steps[0]= (initially =n=), odd directions
+  (down/up) from =steps[1]= (initially =m-1=). Each completed run
+  decrements the step budget for that axis, which correctly shrinks
+  the spiral layer.
+- *The start position =(0, -1)=* is a neat way to handle the first
+  "right" move without special-casing — just be aware the cursor
+  begins outside the matrix.
+- *Complexity*: Time O(m·n) is right. For space, O(m·n) counts the
+  output; auxiliary space is O(1) (plus the tiny =steps=/=directions=
+  arrays), which is worth noting if asked in an interview.
+
+One minor style point: the inner loop recomputes =directions[curdir]=
+on every iteration — hoisting it before the loop is trivial, but
+irrelevant here given the constraints.
+
+** Further Discussion
+
+_Me_:
+
+What are real world applications of this?
+
+_AI_:
+
+Spiral-order traversal shows up in a few practical areas:
+
+- /Image / signal processing/: raster scanning of pixels in a spiral
+  from the center outward is used in progressive image transmission,
+  region-of-interest encoding (e.g. JPEG2000 code-block ordering), and
+  MRI/CT reconstruction where you want low-frequency (center) data
+  first.
+
+- /Memory & cache locality/: storing 2D tiles (images, tiles in a
+  game map, sparse matrices) in spiral or Z-order/Morton order can
+  improve cache hits when the workload accesses neighborhoods around
+  a point.
+
+- /Computer graphics & games/: spiral search patterns are used to find
+  the nearest free cell around a target (e.g. unit placement in RTS
+  games, pathfinding fallbacks, procedural generation).
+
+- /Robotics / coverage path planning/: a robot vacuum or lawn mower
+  covering a rectangular area, or a drone scanning a field, can follow
+  an inward spiral to guarantee full coverage with minimal overlap.
+
+- /Numerical methods/: iterative solvers and preconditioners sometimes
+  traverse grid points in spiral or nested order to propagate updates
+  efficiently.
+
+- /UI / layout/: rendering elements ring-by-ring from a focal point
+  (radial menus, loading animations, calendar widgets) borrows the same
+  ordering.
+
+- /Interviews & competitive programming/: as you saw — it's a classic
+  exercise in boundary management and direction cycling.
+
+Honestly, direct "spiral matrix" ordering is rare in production code;
+the transferable skill is the /layer-shrinking boundary technique/
+(top/right/bottom/left pointers), which generalizes to problems like
+rotating a matrix, diagonal traversals, and printing matrix borders.

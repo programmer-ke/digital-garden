@@ -1,0 +1,178 @@
+#+TITLE: Rotate Image
+#+DATE: <2026-12-02 Wed 14:18>
+#+FILETAGS: :leetcode:dsa:matrix:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Rotate Image
+
+** Description
+
+Given a square n x n matrix of integers matrix, rotate it by 90 degrees clockwise.
+
+You must rotate the matrix in-place. Do not allocate another 2D matrix and do the rotation.
+
+Example 1:
+
+Input: matrix = [
+  [1,2],
+  [3,4]
+]
+
+Output: [
+  [3,1],
+  [4,2]
+]
+
+Example 2:
+
+Input: matrix = [
+  [1,2,3],
+  [4,5,6],
+  [7,8,9]
+]
+
+Output: [
+  [7,4,1],
+  [8,5,2],
+  [9,6,3]
+]
+
+Constraints:
+
+n == matrix.length == matrix[i].length
+
+1 <= n <= 20
+
+-1000 <= matrix[i][j] <= 1000
+
+
+** Approach
+
+- Reverse the matrix vertically in place
+- Transpose the reversed matrix
+
+** Solution
+
+#+begin_src python
+from typing import List
+
+class Solution:
+    def rotate(self, matrix: List[List[int]]) -> None:
+        matrix.reverse()
+        n = len(matrix)
+
+        for i in range(n):
+            for j in range(i+1, n):
+                tmp = matrix[i][j]
+                matrix[i][j] = matrix[j][i]
+                matrix[j][i] = tmp
+
+
+matrix = [
+  [1,2],
+  [3,4]
+]
+
+expected = [
+  [3,1],
+  [4,2]
+]
+
+Solution().rotate(matrix)
+print(matrix)
+assert matrix == expected
+
+matrix = [
+  [1,2,3],
+  [4,5,6],
+  [7,8,9]
+]
+
+expected = [
+  [7,4,1],
+  [8,5,2],
+  [9,6,3]
+]
+
+Solution().rotate(matrix)
+assert matrix == expected
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+*** Time complexity
+
+O(n^{2}) - given a matrix of length n, we do some constant work for each cell
+
+*** Space complexity
+
+O(1) - Additional constant space is used while reversing/transposing
+
+
+_Me_:
+
+Is this correct?
+
+_AI_:
+
+
+Yes, it's correct.
+
+
+*Code review*
+
+- =matrix.reverse()= is in-place, and the transpose uses only one temp
+  variable — so the O(1) extra space requirement is satisfied (no
+  second 2D matrix allocated). ✅
+- The transpose loop =for j in range(i+1, n)= correctly swaps each
+  pair once along the diagonal. ✅
+- Works for the =n = 1= edge case (loops simply don't execute). ✅
+
+*Complexity*
+
+- Time: O(n²) — correct, one constant-time swap per off-diagonal pair plus O(n) for the reversal.
+- Space: O(1) — correct.
+
+** Further Discussion
+
+_Me_:
+
+What are real world uses of this?
+
+_AI_:
+
+*Real-world uses of 90° matrix rotation*
+
+/Graphics & images/
+- Rotating bitmaps/textures in image editors, game engines, and camera
+  apps. A bitmap is a 2D pixel matrix; rotating it is literally this
+  problem (though images usually allow a separate output buffer).
+- Handling EXIF orientation of photos — many phone cameras store
+  pixels rotated and tag the orientation.
+
+/Data layout & performance/
+- Transpose-like rotations change memory access patterns from
+  row-major to column-major. Rotating a tile/block lets an algorithm
+  that needs column access run cache-friendly on a row-major layout —
+  used in numerical linear algebra, image convolution, and
+  cache-blocked matrix multiplication.
+
+/Puzzle & algorithm building block/
+- Solving "rotate a ring/layer of a matrix" style problems, clockwise
+  printing, and interview questions on in-place transforms.
+- Image processing filters that work in different orientations
+  (rotated kernels).
+- Generating rotations of a matrix for pattern matching or template
+  matching (e.g., searching for a shape regardless of orientation).
+
+/Compression & encodings/
+- Some run-length or quadtree encodings pick a canonical rotation of a
+  block so that rotated versions of the same pattern compress
+  together.
+
+/Teaching/
+- A canonical example of in-place algorithms: it demonstrates that a
+  90° rotation = reverse + transpose, i.e., two simple involutions
+  compose into a quarter turn.

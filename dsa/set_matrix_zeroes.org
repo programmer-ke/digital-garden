@@ -1,0 +1,181 @@
+#+TITLE: Set Matrix Zeroes
+#+DATE: <2026-12-03 Thu 17:53>
+#+FILETAGS: :leetcode:dsa:matrix:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
+
+* Set Matrix Zeroes
+
+** Description
+
+Given an m x n matrix of integers matrix, if an element is 0, set its entire row and column to 0's.
+
+You must update the matrix in-place.
+
+Follow up: Could you solve it using O(1) space?
+
+Example 1:
+
+Input: matrix = [
+  [0,1],
+  [1,0]
+]
+
+Output: [
+  [0,0],
+  [0,0]
+]
+
+Example 2:
+
+Input: matrix = [
+  [1,2,3],
+  [4,0,5],
+  [6,7,8]
+]
+
+Output: [
+  [1,0,3],
+  [0,0,0],
+  [6,0,8]
+]
+
+** Approach
+
+- Use auxiliary space to track rows and columns to zero.
+- Traverse the matrix, when a zero is encountered, mark the row
+  and column to be zeroed
+- Afterwards, zero the identified rows and columns
+
+Optimization:
+
+- Instead of using auxiliary space, use the first row and column.
+  - problem: first position (0, 0) intersects
+  - solution: use an extra variable to determine whether to zero the
+    first row. Position (0, 0) determines whether to zero first column
+
+** Solution
+
+#+begin_src python
+
+class Solution:
+    def setZeroes(self, matrix: List[List[int]]) -> None:
+        nrows, ncols = len(matrix), len(matrix[0])
+        zero_first_row = False
+
+        for r in range(nrows):
+            for c in range(ncols):
+                if matrix[r][c] == 0:
+                    # mark col
+                    matrix[0][c] = 0
+
+                    # mark row
+                    if r > 0:
+                        matrix[r][0] = 0
+                    else:
+                        zero_first_row = True
+                
+        # zero row, col values not in first row, col
+        for r in range(1, nrows):
+            for c in range(1, ncols):
+                if matrix[0][c] == 0 or matrix[r][0] == 0:
+                    matrix[r][c] = 0
+
+        # zero first col if necessary
+        if matrix[0][0] == 0:
+            for r in range(1, nrows):
+                matrix[r][0] = 0
+
+        # zero first row if necessary
+        if zero_first_row:
+            for c in range(ncols):
+                matrix[0][c] = 0
+
+
+matrix = [
+  [0,1],
+  [1,0]
+]
+
+Solution().setZeroes(matrix)
+
+assert matrix == [
+  [0,0],
+  [0,0]
+]
+
+
+matrix = [
+  [1,2,3],
+  [4,0,5],
+  [6,7,8]
+]
+
+Solution().setZeroes(matrix)
+
+assert matrix == [
+  [1,0,3],
+  [0,0,0],
+  [6,0,8]
+]
+        
+#+end_src
+
+#+RESULTS:
+
+** Analysis
+
+*** Time complexity
+
+O(m * n) - time it takes to traverse matrix identifying and zeroing cells
+
+*** Space complexity
+
+O(1) - constant extra space used for additional variables
+
+_Me_:
+
+Is this correct?
+
+_AI_:
+
+Yes, this is correct. The solution properly handles the O(1) space
+optimization by using the first row and first column as markers, with
+a separate flag for the first row since cell (0,0) serves double duty.
+
+
+All three phases (interior, first column, first row) are correctly
+ordered and the marker collisions are handled. The complexity analysis
+is also accurate — O(mn) time, O(1) space.
+
+** Further Discussion
+
+_Me_:
+
+What are real world uses of this?
+
+_AI_:
+
+## Real-World Applications
+
+The "propagate a property across rows/columns" pattern shows up in several places:
+
+*Image Processing*
+- Clearing rows/columns of a pixel grid (e.g., masking defective sensor rows in camera arrays)
+- Simple binary image transformations
+
+*Game Boards*
+- Clearing completed rows/columns in games like Tetris or Sudoku-style puzzles (marking and zeroing lines)
+
+*Spreadsheets*
+- Zeroing out all values in affected rows/columns when a cell meets a condition (e.g., invalidating a budget line)
+
+*Adjacency / Graph Matrices*
+- Removing a vertex from a graph represented as an adjacency matrix by zeroing its row and column
+
+*Data Cleaning*
+- Blank out rows/columns containing null or corrupt entries before analysis
+
+*Scheduling / Resource Allocation*
+- When a resource is unavailable, eliminate all corresponding time slots across a scheduling grid
+
+That said, the main practical value of this problem is pedagogical — it teaches *in-place marking techniques* (using existing data structures to hold state instead of auxiliary memory). That pattern is broadly useful in constrained-memory environments like embedded systems and competitive programming.
