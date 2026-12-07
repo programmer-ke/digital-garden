@@ -406,7 +406,7 @@ FROM table_name;
 
 - Assigns the same integer to ties but all are assigned sequentially with no ties
 - useful for finding the nth distinct value
-
+  
 * Diagnosing DB perf issues
 
 Starting point

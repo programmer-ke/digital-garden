@@ -1,0 +1,200 @@
+#+TITLE: Competitive Programming
+#+DATE: <2026-12-07 Mon 07:25>
+#+FILETAGS: :cp:competitive_programming:codeforces:cses:
+
+* math                                                                 :math:
+
+** Sum Formulas
+
+*** Sums of powers                                       :Faulhabers_formula:
+
+Each sum of form:
+
+$$S_k(n) = \sum_{x=1}^{n} x^k$$
+
+where k is a positive integer has a closed-form formula that is a
+polynomial of degree k + 1.
+
+*** Example 1: $k = 1$ (sum of first $n$ integers)
+
+$$\sum_{x=1}^n x = 1 + 2 + 3 + \cdots + n = \frac{n(n+1)}{2}$$
+
+- This is a polynomial of degree *2* ($k + 1 = 2$). ✓
+- E.g., $n = 4$: $1+2+3+4 = 10 = \frac{4 \cdot 5}{2}$ ✓
+
+*** Example 2: $k = 2$ (sum of squares)
+
+$$\sum_{x=1}^n x^2 = 1^2 + 2^2 + 3^2 + \cdots + n^2 = \frac{n(n+1)(2n+1)}{6}$$
+
+- This is a polynomial of degree *3* ($k + 1 = 3$). ✓
+- E.g., $n = 3$: $1+4+9 = 14 = \frac{3 \cdot 4 \cdot 7}{6} = \frac{84}{6} = 14$ ✓
+
+*** Arithmetic progression  
+
+A sequence of numbers where difference between any two consecutive
+numbers is constant.
+
+$$a,\; a+d,\; a+2d,\; a+3d,\; \dots,\; a+(n-1)d$$
+
+The sum:
+
+$$\boxed{S_n = \frac{n}{2}(a + l)}$$
+
+where:
+- $n$ = number of terms
+- $a$ = first term
+- $l = a + (n-1)d$ = *last* term
+
+**** Why Does It Work? (Gauss's Trick)
+
+Write the sum *forwards* and *backwards*, then add:
+
+$$S_n = a + (a+d) + (a+2d) + \cdots + l$$
+$$S_n = l + (l-d) + (l-2d) + \cdots + a$$
+
+Add both equations term by term:
+
+$$2S_n = (a+l) + (a+l) + (a+l) + \cdots + (a+l)$$
+
+Every pair gives $(a + l)$, and there are $n$ such pairs:
+
+$$2S_n = n(a + l)$$
+
+$$\boxed{S_n = \frac{n}{2}(a+l)}$$
+
+*** Geometric progression
+
+A sequence of numbers where the ratio between any 2 consecutive number is constant.
+
+$$a,\; ar,\; ar^2,\; ar^3,\; \dots,\; ar^{n-1}$$
+
+where:
+- $a$ = first term
+- $r$ = common ratio (each term ÷ previous term)
+
+**** Sum of a Finite GP
+
+$$S_n = a + ar + ar^2 + \cdots + ar^{n-1}$$
+
+*/ Derivation (similar trick to AP)
+
+$$S_n = a + ar + ar^2 + \cdots + ar^{n-1}$$
+
+Multiply the entire sum by $r$:
+
+$$rS_n = ar + ar^2 + ar^3 + \cdots + ar^n$$
+
+Subtract:
+
+$$S_n - rS_n = a - ar^n$$
+
+$$S_n(1 - r) = a(1 - r^n)$$
+
+$$\boxed{S_n = \frac{a(r^n - 1)}{r - 1}} \quad (r \neq 1)$$
+
+***** Special case: Powers of 2
+
+$$1 + 2 + 4 + 8 + \cdots + 2^{n-1} = 2^n - 1$$
+
+---
+
+- What is this sum?
+
+It's a geometric progression where:
+- $a = 1$ (first term)
+- $r = 2$ (common ratio — each term is /doubled/)
+- Number of terms = $n$ (from $2^0$ to $2^{n-1}$)
+
+
+*** Harmonic Sum
+
+$$H_n = \sum_{x=1}^{n} \frac{1}{x} = 1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \cdots + \frac{1}{n}$$
+
+An upper bound for a harmonic sum is $H_n \leq \log_2(n) + 1$
+
+**** The Idea
+
+Replace each denominator $k$ with the *largest power of 2* that doesn't
+exceed $k$. Since we're making denominators *smaller*, every fraction
+gets *bigger*, so the sum only increases — giving an upper bound.
+
+---
+
+- Worked Example: $n = 6$
+
+The original sum is:
+
+$$1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} + \frac{1}{6}$$
+
+Now round each denominator /down/ to the nearest power of 2:
+
+| $k$ | Nearest power of 2 ≤ $k$ | Term becomes |
+|-----|--------------------------|-------------|
+| 1 | $2^0 = 1$ | $\frac{1}{1} = 1$ |
+| 2 | $2^1 = 2$ | $\frac{1}{2}$ |
+| 3 | $2^1 = 2$ | $\frac{1}{2}$ ← *bigger!* |
+| 4 | $2^2 = 4$ | $\frac{1}{4}$ |
+| 5 | $2^2 = 4$ | $\frac{1}{4}$ ← *bigger!* |
+| 6 | $2^2 = 4$ | $\frac{1}{4}$ ← *bigger!* |
+
+So:
+
+$$\underbrace{1}_{\frac{1}{1}} + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} + \frac{1}{6} \;\leq\; \underbrace{1}_{\frac{1}{1}} + \underbrace{\frac{1}{2} + \frac{1}{2}}_{\text{group}} + \underbrace{\frac{1}{4} + \frac{1}{4} + \frac{1}{4}}_{\text{group}}$$
+
+---
+
+- Group by Powers of 2
+
+Each group contains all terms whose denominator rounds to the same
+power of 2:
+
+| Power of 2 | Terms rounded to it | How many? | Group value |
+|------------|---------------------|-----------|-------------|
+| $2^0 = 1$ | $k = 1$ | 1 | $1 \times \frac{1}{1} = 1$ |
+| $2^1 = 2$ | $k = 2, 3$ | 2 | $2 \times \frac{1}{2} = 1$ |
+| $2^2 = 4$ | $k = 4, 5, 6$ | 3 | $3 \times \frac{1}{4} \leq 1$ |
+
+Each group has *at most* $2^j$ terms, each equal to $\frac{1}{2^j}$,
+so each group's value is *at most 1*.
+
+---
+
+- The General Pattern
+
+For arbitrary $n$, the denominators group into:
+
+| Group | Denominators $k$ | Count | Each term | Group total |
+|-------|-------------------|-------|-----------|-------------|
+| $2^0$ | $k = 1$ | 1 | $1$ | ≤ 1 |
+| $2^1$ | $k = 2, 3$ | 2 | $\frac{1}{2}$ | ≤ 1 |
+| $2^2$ | $k = 4, 5, 6, 7$ | 4 | $\frac{1}{4}$ | ≤ 1 |
+| $2^3$ | $k = 8, \ldots, 15$ | 8 | $\frac{1}{8}$ | ≤ 1 |
+| $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ |
+| $2^m$ | $k = 2^m, \ldots, 2^{m+1}-1$ | $2^m$ | $\frac{1}{2^m}$ | ≤ 1 |
+
+The last group may be /incomplete/ (fewer than $2^m$ terms), but its
+total is still ≤ 1.
+
+---
+
+- Counting the Groups
+
+The largest power of 2 not exceeding $n$ is $2^{\lfloor \log_2 n \rfloor}$.
+
+So the number of groups is $\lfloor \log_2 n \rfloor + 1$, and since
+$\lfloor \log_2 n \rfloor + 1 \leq \log_2 n + 1$:
+
+$$\boxed{H_n \leq \log_2(n) + 1}$$
+
+---
+
+- Verification with $n = 6$
+
+$$H_6 = 1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} + \frac{1}{6} = 2.45$$
+
+$$\log_2(6) + 1 = 2.585 + 1 = 3.585$$
+
+Indeed $2.45 \leq 3.585$ ✓
+
+(From the grouping: $1 + 1 + 0.75 = 2.75 \leq 3.585$)
+
