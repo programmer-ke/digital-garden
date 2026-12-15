@@ -11,6 +11,17 @@ https://leetcode.com/problems/best-time-to-buy-and-sell-stock/description/
 
 ** Approach
 
+*** Summary
+
+- The key idea is to identify minimum buying price that has the potential of
+  giving the max profit.
+- start with comparing the first two prices. While it is possible
+  to make a profit, advance the sell price recording the max profit.
+- While it is not possible to make a profit, advance buying price
+  to rightmost position so far and the sell price by one
+
+*** Discussion
+
 Brute force would be to check that for each possible buy date, the
 profit from all possible sell dates. This would be an O(n^{2})
 operation.
@@ -114,12 +125,18 @@ How does this solution look?
 
 _AI_:
 
-The solution looks good. It’s clean, correct, and runs in O(n) time with O(1) space. A few minor observations:
+The solution looks good. It’s clean, correct, and runs in O(n) time
+with O(1) space. A few minor observations:
 
-- You handle the edge case of a single-element array correctly (returns 0).
-- The logic is clear: track =min_price= and compute profit for each sell day; when profit is non-positive, update =min_price= because a lower price is found.
+- You handle the edge case of a single-element array correctly
+  (returns 0).
+- The logic is clear: track =min_price= and compute profit for each
+  sell day; when profit is non-positive, update =min_price= because a
+  lower price is found.
 
-One small stylistic improvement: you could simplify the inner condition by using =max_profit = max(max_profit, profit)= instead of the =if= block, but your version is perfectly fine.
+One small stylistic improvement: you could simplify the inner
+condition by using =max_profit = max(max_profit, profit)= instead of
+the =if= block, but your version is perfectly fine.
 
 Alternatively, the classic one-liner loop is:
 

@@ -11,6 +11,16 @@ https://leetcode.com/problems/longest-substring-without-repeating-characters
 
 ** Approach
 
+*** Summary
+
+- Traverse the list with two pointers marking the unique substring
+- Maintain the last seen position of each character in a map  
+- Each time a duplicate is detected, update the position of the right
+  pointer to 1+ the position of the duplicate character.
+- maintain the size of the longest substr seen so far.
+
+*** Discussion
+
 The brute force approach is to use two pointers into the string.
 For each position of the first pointer, iterate the second pointer
 to identify a non-repeating substring.
