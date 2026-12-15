@@ -1,34 +1,37 @@
-* Two Sum                                         :two_pointers:leetcode:dsa:
+#+TITLE: Two Sum
+#+DATE: <2026-12-09 Wed 12:26>
+#+FILETAGS: :leetcode:dsa:two_sum:
+#+PROPERTY: header-args :results output :session *shared* :exports both :eval no-export
 
-:PROPERTIES:
-:Title: 157. Two sum
-:Link: https://leetcode.com/problems/two-sum-ii-input-array-is-sorted
-:END:
+* Two Sum
 
-** Approach                                                         :insight:
+** Description
 
-The array is already sorted. Start with two pointers at the extremes
-of the array. If sum is greater than target, decrement higher pointer
-position, if less than target, increment lower pointer position.
+https://leetcode.com/problems/two-sum/description/
+
+** Approach
+
+- Traverse the input adding a value -> index mapping in an dictionary
+- if the complement exists in the dictionary, then we've found the
+  left index, with the current one being the right index  
 
 ** Solution
 
 #+begin_src python
 class Solution:
-    def twoSum(self, numbers: List[int], target: int) -> List[int]:
-        left, right = 0, len(numbers) - 1
-        while numbers[left] + numbers[right] != target:
-            if numbers[left] + numbers[right] > target:
-                right -= 1
-            else:
-                left += 1
-        return [left + 1, right + 1]
+    def twoSum(self, nums: list[int], target: int) -> list[int]:
+        d = {}
+        for i, n in enumerate(nums):
+            complement = target - n
+            if complement in d:
+                # found!
+                return [d[complement], i]
+            d[n] = i
 #+end_src
 
 ** Analysis
 
-*** Space complexity
-space complexity: O(1) - No extra space utilized
+- Time complexity: O(n)
+- Space complexity: O(n)
 
-*** Time complexity
-0(n)
+** Further Discussion

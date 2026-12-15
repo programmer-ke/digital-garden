@@ -12,6 +12,14 @@ https://neetcode.io/problems/max-water-container/question
 
 ** Approach
 
+*** Summary
+
+- starting with two pointers on opposite ends, determine the largest
+  possible area between them while advancing the pointers inwards
+  - Each time, advance the shorter pointer to maximize the possible area
+
+*** Discussion
+
 The naive approach would be to try all possible areas between each
 two subsequent points and find the largest.
 

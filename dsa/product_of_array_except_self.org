@@ -10,6 +10,15 @@ https://leetcode.com/problems/product-of-array-except-self/description/
 
 ** Approach
 
+*** Summary
+
+- Initialize the results array by 1
+- Calculate prefix products starting from index 1 to the end
+- Calculate the suffix products backwards starting from second to last
+  to first position
+
+*** Explanation
+
 The naive solution would be to multiply all the numbers in the input
 array, then for each position in the output array, divide the overall
 product with the number at that position.
@@ -139,17 +148,6 @@ Which topic in data structures and algorithms does this belong to?
 
 _AI_:
 
-#+begin_reasoning
-The user is asking which data structures and algorithms topic this problem belongs to. I need to think about the core technique used.
-
-The problem "Product of Array Except Self" typically falls under the category of *prefix sums / prefix products* or *prefix-suffix patterns*. It's a classic example of using two passes (prefix and suffix) to compute something at each position that depends on both left and right parts of the array, without using extra space beyond the output.
-
-It could also be categorized under *array manipulation* or *linear time algorithms*.
-
-Related topics: Prefix sums (generalization), scanning, in-place transformations.
-
-I should give a concise but informative answer.
-#+end_reasoning
 
 This problem is a classic example of the *prefix/suffix pattern* (also
 called *left-right scanning* or *two-pass accumulation*). It's often
@@ -171,10 +169,6 @@ _Me_:
 What are some practical applications of similar techniques in the real world?
 
 _AI_:
-
-#+begin_reasoning
-We need to provide practical applications of the prefix/suffix product pattern. The user asks for "similar techniques" - referring to the two-pass prefix-suffix pattern used in product of array except self. This technique is essentially about computing something at each position based on all elements to the left and right, often to avoid O(n^2) time. Real-world examples: image processing (box blur, convolution), financial data (running totals, moving averages), scientific computing (cumulative distributions), data analysis (normalizing data, z-scores), cryptography (accumulative hashes), etc. Give a few concise examples.
-#+end_reasoning
 
 Common practical applications of the prefix/suffix pattern:
 

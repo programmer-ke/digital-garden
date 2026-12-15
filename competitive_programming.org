@@ -1,6 +1,7 @@
 #+TITLE: Competitive Programming
 #+DATE: <2026-12-07 Mon 07:25>
 #+FILETAGS: :cp:competitive_programming:codeforces:cses:
+#+STARTUP: content
 
 * math                                                                 :math:
 
@@ -198,3 +199,136 @@ Indeed $2.45 \leq 3.585$ ✓
 
 (From the grouping: $1 + 1 + 0.75 = 2.75 \leq 3.585$)
 
+** Set Theory                                                    :set_theory:
+
+- The symbol $$\varnothing$$ denotes an empty set.
+- |S| denotes the size of a set S
+- Common set operations:
+  - intersection
+  - union
+  - complement
+  - difference
+- A set S always has 2^{|S|} subsets including the empty set
+- We can construct a set using the form: {f(n): n ∈ S }, where f(n) is some function
+  e.g. the set of all even integers: X = {2n : n ∈ Z}
+
+** Logic                                                              :logic:
+
+- A logic expression evaluates to true or false.
+- Logical operators:
+  - negation ::  ¬A has the opposite value of A
+  - conjunction :: A ∧ B is true if both A and B are true
+  - disjunction :: A ∨ B is true if A or B or both
+  - implication :: A ⇒ B is true if whenever A is true, also B is true
+  - equivalence :: A ⇔ B is true if A and B are both true or both false
+- A predicate is an expression that is true or false depending on its arguments
+- Quantifiers connects a logical expression to elements of a set e.g. ∀ (for all) and ∃ (there is).
+
+  e.g. ∀ x(( x > 1 ∧ ¬P ( x)) ⇒ (∃a(∃ b(a > 1 ∧ b > 1 ∧ x = ab))))
+
+** Binet's formula                                           :binets_formula:
+
+A closed form formula for calculating fibonacci numbers.
+
+$$\boxed{F_n = \frac{\varphi^n - \psi^n}{\sqrt{5}}}$$
+
+where:
+- $\varphi = \frac{1 + \sqrt{5}}{2} \approx 1.618\ldots$ (the /golden ratio/)
+- $\psi = \frac{1 - \sqrt{5}}{2} \approx -0.618\ldots$
+
+** Logarithms                                                    :logarithms:
+
+General: $$\log_k(x) = a \iff k^a = x$$
+
+*** Product rule
+
+$$\log_k(ab) = \log_k(a) + \log_k(b)$$
+
+Subsequently: $$\log_k(x^n) = n \cdot \log_k(x)$$
+
+*** Quotient rule
+
+$$\log_k\!\left(\frac{a}{b}\right) = \log_k(a) - \log_k(b)$$
+
+*** Change of base formula
+
+$$\log_u(x) = \frac{\log_k(x)}{\log_k(u)}$$
+
+*** Natural logarithm
+
+ln(x) for a number x is the logarithm whose base is e ≈ 2.71828.
+
+The number of digits of an in integer x in base b is $$\boxed{\lfloor \log_b(x) \rfloor + 1}$$
+
+* Complexity Classes
+
+In increasing order:
+
+- O(1) :: doesn't depend on input size
+- O(logn) :: likely halves the input with each step
+- O(sqrt{n}) :: 
+- O(n) :: linear time, goes through the input constant number of times
+- O(n log n) :: sorts the input, or uses a data structure where each
+  operation is O(logn)
+- O(n^{2}) :: quadratic algorithm, often contains two nested
+  loop structures. Possibly processes each possible pair of the input
+- O(n^3) :: cubic algorithm, 3 nested loops. It possibly goes through
+  each possible triplet
+- O(2^{n}) :: Indicates that the algorithm iterates through each
+  possible subset of the input
+- O(n!) :: Often indicates that the algorithm iterates through each
+  possible permutation of the input
+
+An algorithm is polynomial if its complexity is at most O(n^{k}) where
+k is a constant. (All the above except O(2^{n}) and O(n!)
+
+*NP-hard* problems are ones where there's no known polynomial
+ algorithms.
+
+* Sorting
+
+** Sorting lower bound (Comparison sorts)
+
+*** The Question
+Can we sort faster than *O(n log n)* using comparison-based
+algorithms? *No.*
+
+*** The Core Idea
+A comparison-based sort works by asking questions like /"Is x <
+y?"*. Each comparison is a *binary decision* (yes/no), so the entire
+sorting process can be modeled as a *decision tree*.
+
+*** The Decision Tree
+
+- Each *internal node* = a comparison (e.g., "Is x < y?")
+  - *Left child* → yes (x < y)
+  - *Right child* → no (x ≥ y)
+- Each *leaf* = one possible sorted output
+- There are exactly *n!* possible orderings of n elements, so the tree has *n! leaves*
+
+*** Why the Height Must Be Large
+
+- A binary tree with *L leaves* has height *≥ log₂(L)*
+- Here, *L = n!*, so:
+
+$$\text{height} \geq \log_2(n!)$$
+
+- *Height = worst-case number of comparisons*, so:
+
+$$\text{worst-case steps} \geq \log_2(n!)$$
+
+*** Lower Bounding the Sum
+
+$$\log_2(n!) = \log_2(1) + \log_2(2) + \cdots + \log_2(n)$$
+
+To get a clean lower bound:
+
+1. Take the *last n/2 terms*: $\log_2\!\left(\frac{n}{2}+1\right), \ldots, \log_2(n)$
+2. *Replace each with the smallest of these*, i.e., $\log_2(n/2)$
+3. There are *n/2* such terms, so:
+
+$$\log_2(n!) \geq \frac{n}{2} \cdot \log_2\!\left(\frac{n}{2}\right)$$
+
+This lower bound does not apply to other algorithms like *counting
+sort* that rely on some other information for sorting (instead of
+comparing values).

@@ -11,6 +11,16 @@ https://leetcode.com/problems/3sum/description/
 
 ** Approach
 
+*** Summary
+
+Sorting can enable a two pointer approach by fixing one of the
+pointers at the beginning of the array.
+
+To avoid duplicates, each time a pointer is moved, all duplicates numbers
+are skipped over.
+
+*** Discussion
+
 The basic idea is to identify all unique triplets (positionally) and
 get their sum.
 

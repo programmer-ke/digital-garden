@@ -313,7 +313,7 @@ Examples: AWS API gateway, Kong, NGINX plus
 
 Verbs reveal operations, map them to CRUD operations.
 
-Extract approx 5 use-cases
+Extract about 3 to 5 use-cases
 
 
 **** Adjectives -> constraints and add-ons (Non functional requirements)
@@ -352,7 +352,7 @@ the functional requirements/use cases
 
 *** High-level Design
 
-- Implement a first cut (basice dataflow supporting the use cases)
+- Implement a first cut (basic flow supporting the use cases)
 - Add fixes one at a time. Each time specify what is fixed, and what
   problem remains that leads to the next fix
   - Use constraints identify earlier to justify each fix

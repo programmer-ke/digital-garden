@@ -48,7 +48,7 @@ class Solution:
 ** Analysis
 
 *** Space complexity
-space complexity: O(n) - timsort creates an extra array
+space complexity: O(n) - timsort creates an extra array (ignoring output array)
 
 *** Time complexity
 

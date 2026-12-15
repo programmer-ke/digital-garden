@@ -11,6 +11,17 @@ https://leetcode.com/problems/longest-consecutive-sequence/
 
 ** Approach
 
+*** Summary
+
+- add all the numbers into a set
+- for each number in the set, determine if it is a starting point of a
+  sequence.
+  - if it is a starting point, determine how long the sequence is by
+    adding 1 and checking membership
+- Find the longest such sequence
+
+*** Discussion
+
 The consecutive numbers can occur in any order.
 
 It's possible we can have multiple consecutive sequences, on which
@@ -32,16 +43,6 @@ _Me_:
 Is this correct?
 
 _AI_:
-
-#+begin_reasoning
-We need to respond to the user's question. The user is working on the "Longest Consecutive Sequence" problem. They have written an approach describing a method using an array of size covering the full range of possible values (-10^9 to 10^9), and they note that this would be O(m) where m is the range size, not O(n). They ask: "Is this correct?" 
-
-The user is asking if their observation is correct. They have correctly identified that the naive approach with an array covering the entire range would be O(range) which is not O(n), and they are questioning whether that approach satisfies the O(n) requirement. The answer is yes, their observation is correct: that approach does not meet O(n) time complexity. But the user might also be asking if their analysis is correct overall. 
-
-We should confirm that they are on the right track: the problem requires O(n) time, so we need a different approach. The user hasn't asked for a spoiler, only asked "Is this correct?" So we can respond with: "Yes, that is correct. Using an array covering the entire value range would be O(range) which is not O(n). You need an O(n) solution. Would you like hints on a more efficient approach?"
-
-But note the system context: "Do not provide spoilers unless asked, only hints". So we should just confirm the observation and offer hints if they want. The user is likely looking for validation and perhaps next steps. We'll keep it concise.
-#+end_reasoning
 
 Yes, that's correct. Initializing an array over the full value range
 would indeed be O(m) with m ~ 109 * 2, not O(n). Since the constraints
